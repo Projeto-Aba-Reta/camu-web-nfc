@@ -1,0 +1,38 @@
+schema: spec-driven
+
+context: |
+  Produto: plataforma da Camu para perfis públicos acessados por tag NFC.
+  Cada petshop (tenant) tem seus itens (hoje, pets); a tag grava a URL /{client}/{id}.
+
+  Stack: Next.js 15 (App Router, TypeScript, Tailwind), Supabase (Postgres, Auth, Storage),
+  deploy na Vercel. Sem backend separado — mutations via Server Actions, validação com Zod.
+
+  Convenções:
+  - Projeto Supabase dedicado; TODA tabela usa o prefixo camu_nfc_ e tem RLS habilitada.
+  - RLS é a única fronteira de autorização; checagem na aplicação é só UX.
+  - Papéis: camu_admin (superadmin), client_admin, client_member. Tutor do pet não loga.
+  - Código público do item: nanoid de 8 chars, alfabeto 23456789abcdefghijkmnpqrstuvwxyz,
+    sempre minúsculo, único por tenant.
+  - A URL gravada na tag é imutável na prática: slug do tenant e códigos emitidos são
+    contrato de longo prazo.
+  - Slugs reservados na raiz do domínio: login, app, admin, api.
+  - Idioma do produto e da documentação: pt-BR.
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+# Example:
+#   context: |
+#     Tech stack: TypeScript, React, Node.js
+#     We use conventional commits
+#     Domain: e-commerce platform
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours

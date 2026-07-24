@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/*
+ * Tokens da Camu. `--brand-primary` é o único token que o branding do tenant
+ * sobrescreve (task 9.4): a página pública injeta o valor do petshop inline no
+ * elemento raiz da página e tudo que usa `brand` acompanha.
+ */
+:root {
+  --camu-primary: #e5622d;
+  --camu-primary-dark: #b8481d;
+  --camu-primary-soft: #fdeee7;
+  --camu-ink: #1c1917;
+  --camu-muted: #6b6560;
+  --camu-surface: #ffffff;
+  --camu-surface-alt: #faf7f4;
+  --camu-border: #e7e1db;
+  --camu-danger: #c02626;
+  --camu-danger-soft: #fdeaea;
+  --camu-success: #157347;
+
+  --brand-primary: var(--camu-primary);
+}
+
+@theme inline {
+  --color-brand: var(--brand-primary);
+  --color-camu: var(--camu-primary);
+  --color-camu-dark: var(--camu-primary-dark);
+  --color-camu-soft: var(--camu-primary-soft);
+  --color-ink: var(--camu-ink);
+  --color-muted: var(--camu-muted);
+  --color-surface: var(--camu-surface);
+  --color-surface-alt: var(--camu-surface-alt);
+  --color-line: var(--camu-border);
+  --color-danger: var(--camu-danger);
+  --color-danger-soft: var(--camu-danger-soft);
+  --color-success: var(--camu-success);
+
+  --font-sans: var(--font-camu-sans);
+}
+
+body {
+  background: var(--camu-surface-alt);
+  color: var(--camu-ink);
+  font-family: var(--font-camu-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A página pública é lida em rua, com uma mão, logo após encostar o celular
+   na tag: alvos de toque grandes são requisito, não preferência. */
+@layer components {
+  .camu-cta {
+    @apply flex min-h-14 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold;
+  }
+}
