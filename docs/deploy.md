@@ -5,8 +5,8 @@ a mão do cliente. Depois disso ela não muda.
 
 ## 1. Definir o domínio — bloqueia tudo o mais
 
-Escolha entre `camu.com.br/{client}/{code}` e um subdomínio próprio
-(`tag.camu.com.br/...`). Considerações:
+Escolha entre `camu3d.com.br/{client}/{code}` e um subdomínio próprio
+(`tag.camu3d.com.br/...`). Considerações:
 
 - **Comprimento**: o código já tem 8 caracteres; um domínio curto encurta a URL
   impressa como fallback na tag.

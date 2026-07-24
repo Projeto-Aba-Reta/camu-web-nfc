@@ -17,7 +17,7 @@ export default function NotFound() {
         Confira o código impresso na tag e tente de novo.
       </p>
       <Link
-        href="https://camu.com.br"
+        href="https://camu3d.com.br"
         className="camu-cta mt-6 border border-camu text-camu"
       >
         Conhecer a Camu

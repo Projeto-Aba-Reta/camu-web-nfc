@@ -15,7 +15,7 @@ export function CamuMarketing() {
         Camu devolve animais para casa.
       </p>
       <a
-        href="https://camu.com.br"
+        href="https://camu3d.com.br"
         target="_blank"
         rel="noopener noreferrer"
         className="camu-cta mt-4 border border-camu text-camu"

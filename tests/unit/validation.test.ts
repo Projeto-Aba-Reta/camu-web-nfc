@@ -112,7 +112,7 @@ describe('campos personalizados', () => {
       petFieldSchema.safeParse({ ...base, type: 'phone', value: 'abc' }).success,
     ).toBe(false);
     expect(
-      petFieldSchema.safeParse({ ...base, type: 'url', value: 'camu.com.br' })
+      petFieldSchema.safeParse({ ...base, type: 'url', value: 'camu3d.com.br' })
         .success,
     ).toBe(false);
     expect(

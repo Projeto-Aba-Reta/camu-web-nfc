@@ -185,7 +185,7 @@ Depois disso, a URL passa a ser compromisso permanente e o rollback não pode al
 
 ## Open Questions
 
-- Domínio definitivo da aplicação (`camu.com.br/...` ou subdomínio próprio) — precisa estar decidido
+- Domínio definitivo da aplicação (`camu3d.com.br/...` ou subdomínio próprio) — precisa estar decidido
   antes do passo 3 do plano de implantação.
 - Conteúdo e destino exatos do bloco de marketing fixo da Camu (texto, CTA, link).
 - Criação de usuários do cliente no MVP: cadastro manual pela Camu ou convite por e-mail via Supabase
