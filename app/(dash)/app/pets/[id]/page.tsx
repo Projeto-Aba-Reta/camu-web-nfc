@@ -27,11 +27,14 @@ export default async function EditPetPage({
   const supabase = await createClient();
 
   // Pet de outro tenant não é lido pelas policies, então a rota responde 404
-  // sem revelar que o registro existe (spec auth-access-control).
+  // sem revelar que o registro existe (spec auth-access-control). Para a Camu,
+  // que lê todos os tenants, é o filtro por tenant_id que produz esse 404
+  // quando o pet está fora do cliente ativo (design D4).
   const { data: pet } = await supabase
     .from('camu_nfc_pets')
     .select('*, fields:camu_nfc_pet_fields(*)')
     .eq('id', id)
+    .eq('tenant_id', tenant.id)
     .order('position', { referencedTable: 'fields', ascending: true })
     .maybeSingle();
 

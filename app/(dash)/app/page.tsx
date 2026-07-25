@@ -20,11 +20,13 @@ export default async function DashboardPage({
 
   const supabase = await createClient();
 
-  // Sem filtro por tenant_id na query: as policies já restringem o resultado
-  // ao tenant do usuário (design D2).
+  // O filtro por tenant_id é redundante para um usuário de cliente — a policy
+  // já entrega só o tenant dele — e indispensável para um camu_admin, que lê
+  // todos os tenants e veria clientes misturados na mesma lista (design D4).
   let query = supabase
     .from('camu_nfc_pets')
     .select('id, name, public_code, photo_url, owner_name, published, lost_mode')
+    .eq('tenant_id', tenant.id)
     .order('updated_at', { ascending: false });
 
   if (term) {

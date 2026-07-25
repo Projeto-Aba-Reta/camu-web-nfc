@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
+import { recordAdminAction } from '@/lib/audit';
 import { requireTenantContext } from '@/lib/auth';
 import { revalidatePet } from '@/lib/cache';
 import {
@@ -74,7 +75,7 @@ export async function savePet(
   _prevState: PetFormState,
   formData: FormData,
 ): Promise<PetFormState> {
-  const { tenant } = await requireTenantContext();
+  const { tenant, isPlatformAdmin } = await requireTenantContext();
   const supabase = await createClient();
 
   const petId = String(formData.get('id') ?? '') || null;
@@ -111,7 +112,7 @@ export async function savePet(
 
   try {
     if (petId) {
-      await updatePet(supabase, petId, parsed.data, photoUrl);
+      await updatePet(supabase, petId, tenant.id, parsed.data, photoUrl);
     } else {
       const pet = await createPetWithCode(
         supabase,
@@ -133,10 +134,20 @@ export async function savePet(
     };
   }
 
+  if (isPlatformAdmin) {
+    await recordAdminAction(supabase, {
+      tenantId: tenant.id,
+      entity: 'pet',
+      entityId: savedId,
+      action: petId ? 'update' : 'create',
+    });
+  }
+
   const { data: saved } = await supabase
     .from('camu_nfc_pets')
     .select('id, public_code')
     .eq('id', savedId!)
+    .eq('tenant_id', tenant.id)
     .single();
 
   if (saved) revalidatePet(saved.id, tenant.slug, saved.public_code);
@@ -145,7 +156,7 @@ export async function savePet(
 }
 
 export async function deletePet(formData: FormData): Promise<void> {
-  const { tenant } = await requireTenantContext();
+  const { tenant, isPlatformAdmin } = await requireTenantContext();
   const supabase = await createClient();
 
   const petId = String(formData.get('id') ?? '');
@@ -155,9 +166,19 @@ export async function deletePet(formData: FormData): Promise<void> {
     .from('camu_nfc_pets')
     .select('id, public_code')
     .eq('id', petId)
+    .eq('tenant_id', tenant.id)
     .maybeSingle();
 
-  await deletePetRow(supabase, petId);
+  await deletePetRow(supabase, petId, tenant.id);
+
+  if (isPlatformAdmin) {
+    await recordAdminAction(supabase, {
+      tenantId: tenant.id,
+      entity: 'pet',
+      entityId: petId,
+      action: 'delete',
+    });
+  }
 
   if (pet) revalidatePet(pet.id, tenant.slug, pet.public_code);
   revalidatePath('/app');

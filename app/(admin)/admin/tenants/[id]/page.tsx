@@ -9,6 +9,7 @@ import { SubmitButton } from '@/components/ui/SubmitButton';
 import { emailsForUsers } from '@/lib/admin/provisioning';
 import { requirePlatformAdmin } from '@/lib/auth';
 import { siteUrl } from '@/lib/env';
+import { setActiveTenant } from '@/app/(dash)/app/actions';
 import { createClient } from '@/lib/supabase/server';
 
 import {
@@ -78,6 +79,16 @@ export default async function TenantDetailPage({
         <p className="font-mono text-sm text-muted">
           {siteUrl()}/{tenant.slug}/…
         </p>
+
+        {/* Cadastro e edição de pet acontecem no dashboard: o atalho define este
+            cliente como ativo e abre lá (spec admin-tenant-context). */}
+        <form action={setActiveTenant} className="mt-3">
+          <input type="hidden" name="tenant_id" value={tenant.id} />
+          <input type="hidden" name="next" value="/app" />
+          <SubmitButton pendingLabel="Abrindo…" variant="secondary">
+            Gerenciar pets
+          </SubmitButton>
+        </form>
       </div>
 
       <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-4">

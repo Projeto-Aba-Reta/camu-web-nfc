@@ -36,7 +36,10 @@ administrativa SHALL exigir sessão válida.
 ### Requirement: Papéis de acesso
 
 O sistema SHALL suportar os papéis `camu_admin`, `client_admin` e `client_member`, com escopos distintos
-de leitura e escrita.
+de leitura e escrita. O papel `camu_admin` SHALL ter acesso total à plataforma: além de gerenciar tenants,
+tags e vínculos, SHALL poder ler e gravar os dados de qualquer cliente — pets, campos personalizados,
+fotos e branding — pelas mesmas telas usadas por um `client_admin`. O acesso ao dashboard SHALL NOT exigir
+vínculo com tenant para esse papel.
 
 #### Scenario: camu_admin acessa a área administrativa
 
@@ -53,11 +56,25 @@ de leitura e escrita.
 - **WHEN** um `client_member` edita um pet do próprio tenant
 - **THEN** a edição é permitida, mas alterações de branding e gestão de usuários do tenant são negadas
 
+#### Scenario: camu_admin sem vínculo opera o dashboard
+
+- **WHEN** um `camu_admin` que não está vinculado a nenhum tenant acessa o dashboard
+- **THEN** ele escolhe um cliente para operar e passa a usar as telas de pets e de marca desse cliente, em
+  vez de ser redirecionado para fora do dashboard
+
+#### Scenario: camu_admin grava dados de um cliente
+
+- **WHEN** um `camu_admin` cadastra um pet, edita seus campos personalizados, envia uma foto e salva o
+  branding de um cliente ao qual não está vinculado
+- **THEN** todas as operações são aceitas pelo banco e pelo Storage
+
 ### Requirement: Isolamento entre tenants
 
 O isolamento de dados entre tenants SHALL ser garantido no banco por Row Level Security, de modo que uma
-requisição autenticada nunca leia ou grave registros de outro tenant, mesmo se a verificação da interface
-for contornada.
+requisição autenticada como usuário de um tenant nunca leia ou grave registros de outro tenant, mesmo se a
+verificação da interface for contornada. A única exceção SHALL ser o papel `camu_admin`, cujo alcance
+sobre todos os tenants é intencional; para esse papel, o escopo por cliente SHALL ser aplicado pela
+aplicação a partir do cliente ativo, e a escrita SHALL deixar trilha de auditoria.
 
 #### Scenario: Leitura cruzada bloqueada no banco
 
@@ -69,10 +86,26 @@ for contornada.
 - **WHEN** um usuário do tenant A tenta atualizar um pet cujo identificador pertence ao tenant B
 - **THEN** a operação é rejeitada pelo banco e nenhum dado do tenant B é alterado
 
+#### Scenario: Escrita cruzada de campos personalizados bloqueada no banco
+
+- **WHEN** um usuário do tenant A tenta gravar um campo personalizado de um pet do tenant B
+- **THEN** a operação é rejeitada pelo banco
+
+#### Scenario: Upload cruzado bloqueado no Storage
+
+- **WHEN** um usuário do tenant A tenta enviar um arquivo para o caminho de outro tenant no bucket de imagens
+- **THEN** o Storage recusa o upload
+
 #### Scenario: Acesso direto por URL a pet de outro tenant
 
 - **WHEN** um usuário do tenant A abre a URL de edição de um pet do tenant B
 - **THEN** a tela responde 404, sem revelar a existência do registro
+
+#### Scenario: camu_admin alcança qualquer tenant, um por vez
+
+- **WHEN** um `camu_admin` opera o dashboard com um cliente ativo
+- **THEN** ele lê e grava os dados desse cliente, e os dados dos demais clientes não aparecem nas telas
+  enquanto o cliente ativo não for trocado
 
 ### Requirement: Leitura pública restrita
 

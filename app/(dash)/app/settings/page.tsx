@@ -7,8 +7,9 @@ import { toTenantView } from '@/lib/view-models';
 export const metadata: Metadata = { title: 'Marca' };
 
 export default async function SettingsPage() {
-  const { tenant, role } = await requireTenantContext('/app/settings');
-  const readOnly = !canEditBranding(role);
+  const context = await requireTenantContext('/app/settings');
+  const { tenant } = context;
+  const readOnly = !canEditBranding(context);
 
   return (
     <div className="flex flex-col gap-5">

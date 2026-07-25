@@ -220,3 +220,41 @@ export async function destroyTenantFixture(fixture: TenantFixture) {
   await db.from('camu_nfc_tenants').delete().eq('id', fixture.tenantId);
   await db.auth.admin.deleteUser(fixture.userId);
 }
+
+/**
+ * Cenário de suporte da Camu: dois clientes e um camu_admin sem vínculo com
+ * nenhum deles — a situação real de quem opera a plataforma.
+ */
+export type SupportScenario = {
+  admin: PlatformAdminFixture;
+  tenantA: TenantFixture;
+  tenantB: TenantFixture;
+};
+
+export async function createSupportScenario(
+  label = 'suporte',
+): Promise<SupportScenario> {
+  const [admin, tenantA, tenantB] = await Promise.all([
+    createPlatformAdminFixture(),
+    createTenantFixture(`${label}-a`),
+    createTenantFixture(`${label}-b`),
+  ]);
+
+  return { admin, tenantA, tenantB };
+}
+
+export async function destroySupportScenario(scenario: SupportScenario) {
+  await Promise.all([
+    destroyPlatformAdminFixture(scenario.admin),
+    destroyTenantFixture(scenario.tenantA),
+    destroyTenantFixture(scenario.tenantB),
+  ]);
+}
+
+/** PNG 1x1 válido: o bucket recusa tipos fora da lista, então o teste de
+ * policy precisa de um arquivo que o Storage aceite pelo conteúdo. */
+export function pngBlob(): Blob {
+  const base64 =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
+  return new Blob([Buffer.from(base64, 'base64')], { type: 'image/png' });
+}

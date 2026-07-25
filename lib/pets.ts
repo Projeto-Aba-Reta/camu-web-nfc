@@ -72,9 +72,15 @@ export async function createPetWithCode(
   );
 }
 
+/**
+ * O `tenant_id` entra na cláusula da gravação, não só na leitura anterior: para
+ * um camu_admin — que escreve em todos os tenants — é isso que impede um id de
+ * pet de outro cliente de ser alterado a partir do cliente ativo (design D4).
+ */
 export async function updatePet(
   client: Client,
   petId: string,
+  tenantId: string,
   values: PetInput,
   photoUrl: string | null | undefined,
 ): Promise<Pet> {
@@ -95,6 +101,7 @@ export async function updatePet(
       ...(photoUrl === undefined ? {} : { photo_url: photoUrl }),
     })
     .eq('id', petId)
+    .eq('tenant_id', tenantId)
     .select()
     .maybeSingle();
 
@@ -147,15 +154,25 @@ export async function syncPetFields(
  * As tags são liberadas antes do delete: o `on delete set null` sozinho
  * deixaria uma tag `assigned` sem pet, estado barrado pela constraint.
  */
-export async function deletePet(client: Client, petId: string): Promise<void> {
+export async function deletePet(
+  client: Client,
+  petId: string,
+  tenantId: string,
+): Promise<void> {
   const { error: tagError } = await client
     .from('camu_nfc_tags')
     .update({ pet_id: null, status: 'unassigned' })
     .eq('pet_id', petId)
+    .eq('tenant_id', tenantId)
     .neq('status', 'disabled');
 
   if (tagError) throw new PetError(tagError.message);
 
-  const { error } = await client.from('camu_nfc_pets').delete().eq('id', petId);
+  const { error } = await client
+    .from('camu_nfc_pets')
+    .delete()
+    .eq('id', petId)
+    .eq('tenant_id', tenantId);
+
   if (error) throw new PetError(error.message);
 }

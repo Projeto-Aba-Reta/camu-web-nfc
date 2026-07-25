@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { recordAdminAction } from '@/lib/audit';
 import { canEditBranding, requireTenantContext } from '@/lib/auth';
 import { revalidatePet } from '@/lib/cache';
 import { createClient } from '@/lib/supabase/server';
@@ -13,10 +14,11 @@ export async function saveBranding(
   _prevState: BrandingState,
   formData: FormData,
 ): Promise<BrandingState> {
-  const { tenant, role } = await requireTenantContext('/app/settings');
+  const context = await requireTenantContext('/app/settings');
+  const { tenant } = context;
 
   // A negação também existe no trigger do banco; aqui ela vira mensagem.
-  if (!canEditBranding(role)) {
+  if (!canEditBranding(context)) {
     return {
       error: 'Seu papel não permite alterar a marca do cliente.',
       success: null,
@@ -81,6 +83,15 @@ export async function saveBranding(
 
   if (error) {
     return { error: error.message, success: null, fieldErrors: {} };
+  }
+
+  if (context.isPlatformAdmin) {
+    await recordAdminAction(supabase, {
+      tenantId: tenant.id,
+      entity: 'tenant',
+      entityId: tenant.id,
+      action: 'update',
+    });
   }
 
   // O branding aparece em toda página pública do tenant, então todas precisam

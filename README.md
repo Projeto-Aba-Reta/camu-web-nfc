@@ -78,3 +78,4 @@ Supabase não estão configuradas. Para o E2E, instale o navegador uma vez com
 
 - [Deploy e domínio](docs/deploy.md)
 - [Gravação das tags NFC](docs/gravacao-tags.md)
+- [Suporte da Camu pelo dashboard](docs/suporte-camu.md)

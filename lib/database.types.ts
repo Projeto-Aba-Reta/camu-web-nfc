@@ -19,6 +19,8 @@ export type TenantStatus = 'active' | 'suspended';
 export type TenantRole = 'client_admin' | 'client_member';
 export type PetFieldType = 'text' | 'phone' | 'url' | 'date';
 export type TagStatus = 'unassigned' | 'assigned' | 'disabled';
+export type AuditEntity = 'pet' | 'pet_field' | 'tenant';
+export type AuditAction = 'create' | 'update' | 'delete';
 
 export type TenantLinks = {
   whatsapp?: string | null;
@@ -197,6 +199,44 @@ export type Database = {
           },
         ];
       };
+      camu_nfc_admin_audit: {
+        Row: {
+          id: string;
+          actor_id: string;
+          tenant_id: string;
+          entity: AuditEntity;
+          entity_id: string | null;
+          action: AuditAction;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          actor_id?: string;
+          tenant_id: string;
+          entity: AuditEntity;
+          entity_id?: string | null;
+          action: AuditAction;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          actor_id?: string;
+          tenant_id?: string;
+          entity?: AuditEntity;
+          entity_id?: string | null;
+          action?: AuditAction;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'camu_nfc_admin_audit_tenant_id_fkey';
+            columns: ['tenant_id'];
+            isOneToOne: false;
+            referencedRelation: 'camu_nfc_tenants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       camu_nfc_tags: {
         Row: {
           id: string;
@@ -272,3 +312,5 @@ export type Pet = Database['public']['Tables']['camu_nfc_pets']['Row'];
 export type PetField =
   Database['public']['Tables']['camu_nfc_pet_fields']['Row'];
 export type Tag = Database['public']['Tables']['camu_nfc_tags']['Row'];
+export type AdminAuditEntry =
+  Database['public']['Tables']['camu_nfc_admin_audit']['Row'];
